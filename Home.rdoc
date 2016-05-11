@@ -1,0 +1,41 @@
+[18:51] <civicrm-github> [civicrm-core] eileenmcnaughton opened pull request #8348: CRM-18536 Remove require_onces no longer required (master...no_require) https://git.io/vrTX9
+[18:51] == civicrm-github [~civicrm-g@192.30.252.45] has left #civicrm []
+[18:51] <VM> hi all
+[18:51] <eileen> hello
+[18:52] <VM> is that eileen M?
+[18:52] <eileen> yep
+[18:53] <VM> Nice, I actually had an idea for a report extension, I'll keep it public in case anyone else wants to join in.
+[18:54] <VM> I find that Reports that deal with multiple record data are really lackluster
+[18:54] <VM> Specifically, I'd like to be able to add a way in the Fields Select section to specify how Variables should be handled when grouped
+[18:55] <eileen> ok…
+[18:55] <eileen> I agree multiple record data isn't that well covered
+[18:55] <VM> Right now I think it just takes the first result. That is, if I have Survey Data coming in as Multiple Record custom data
+[18:55] <eileen> ah ok
+[18:56] <eileen> which report are you using?
+[18:56] <VM> A custom report I wrote, similar to Contribution/Summary
+[18:57] <VM> But I think we should be able to specify if a field should be summed, take the most recent, or just ignored when collapsed.
+[18:57] <VM> Any ideas Eileen? I know you are kind of a reports guru.
+[18:58] <eileen> at the UI level? there is the concept of statistics in the metadata
+[18:59] <eileen> I just did somethinghttps://github.com/eileenmcnaughton/nz.co.fuzion.extendedreport/commit/c59a7126fca4f58bd3a196db4b89a14f7ed1e6e0
+[18:59] <eileen> to create a statistic field with 'group by' - where it puts in a concatenated list of financial types if there is more than one in a contribution
+[19:00] <VM> Yeah, I was thinking UI. Specifically, I was thinking a type of toggle select, click the box once for most recent, click it again for summed, click it again for ignore...
+[19:00] <eileen> but, you can already define the statistics on a field as 'sum' or 'count'
+[19:00] <eileen> they are quite different queries I guess
+[19:00] <eileen> because by default with group by you get the earliest I think
+[19:01] <VM> Where do you specify? I thought it just spit out all of them?
+[19:01] <VM> If you checked 'Contribution Amount Stats' for example.
+[19:02] <eileen> hmm - so if a field has in it's definition 'statistics; - ie ike this
+[19:02] <eileen>https://github.com/eileenmcnaughton/nz.co.fuzion.extendedreport/commit/c59a7126fca4f58bd3a196db4b89a14f7ed1e6e0#diff-bfc47780dcc610e8169649bb84456669R3809
+[19:02] <eileen> but, with sum
+[19:02] <eileen> then if group by is used it should switch over to displaying a sum rather than a random amount
+[19:02] <eileen> (at least in theory)
+[19:03] <VM> Right, but I wanted this to be automated, rather than manually entered in for every field.
+[19:04] <VM> What you are saying would work but you would have to add those declarations manually every time you created new custom data.
+[19:04] <eileen> well, you could override the function that adds the custom data fields & ensure it sets stats fields for certain field types
+[19:05] <VM> so somewhere in the $_customGroupExtends section?
+[19:07] <eileen> CRM/Report/Form.php#L3531-3531
+[19:08] <eileen> NB I'd need to think about it more as to whether that made sense in core for money & integer fields - but you could log in JIRA if you think it makes sense & potentially put up a patch for consideration
+[19:09] <VM> Hmm, that's what I was thinking, I suppose an alternative is the specify at Field Creation time but that would not be as flexible.
+[19:09] <VM> I'll look into and add something on Jira.
+[19:13] <VM> I think I can handle the SQL, I imagine the toggle select would be in JavaScript on the Smarty Template. My smarty is not so good, if anyone is interesting in contributing let me know.
+
